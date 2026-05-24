@@ -1,0 +1,77 @@
+syntax = "v1"
+
+info (
+	title:       "代办API"
+	description: "个人代办管理API"
+	author:      "HPJ"
+	version:     "v1"
+)
+
+type CreateTodoReq {
+	Title       string `json:"title" validate:"required"`
+	Description string `json:"description,optional"`
+	Status      int    `json:"status,optional,default=0"`
+}
+
+type CreateTodoResp {
+	Id int64 `json:"id"`
+}
+
+type Todo {
+	Id          int64  `json:"id"`
+	Title       string `json:"title"`
+	Description string `json:"description,optional"`
+	Status      int    `json:"status"`
+	CreatedAt   int64  `json:"created_at"`
+	UpdatedAt   int64  `json:"updated_at"`
+}
+
+type ListTodoReq {
+	Status int `form:"status,optional"`
+}
+
+type ListTodoResp {
+	List  []Todo `json:"list"`
+	Total int64  `json:"total"`
+}
+
+type UpdateTodoReq {
+	Id          int64  `path:"id"`
+	Title       string `json:"title,optional"`
+	Description string `json:"description,optional"`
+	Status      *int   `json:"status,optional"`
+}
+
+type GetTodoReq {
+	Id int64 `path:"id"`
+}
+
+type DeleteTodoReq {
+	Id int64 `path:"id"`
+}
+
+@server (
+	prefix: /api/v1
+)
+service todo {
+	@doc "Create todo"
+	@handler CreateTodo
+	post /todos (CreateTodoReq) returns (CreateTodoResp)
+
+	@doc "List todos"
+	@handler ListTodo
+	get /todos (ListTodoReq) returns (ListTodoResp)
+
+	@doc "Update todo"
+	@handler UpdateTodo
+	put /todos/:id (UpdateTodoReq)
+
+	@doc "Get todo detail"
+	@handler GetTodo
+	get /todos/:id (GetTodoReq) returns (Todo)
+
+	@doc "Delete todo"
+	@handler DeleteTodo
+	delete /todos/:id (DeleteTodoReq)
+}
+
